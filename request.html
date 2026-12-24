@@ -1048,6 +1048,69 @@
         return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
       }
 
+      function isSameWeek(d1, d2) {
+        if (!d1 || !d2) return false;
+        const r1 = getWeekRange(d1.toISOString().slice(0, 10));
+        const r2 = getWeekRange(d2.toISOString().slice(0, 10));
+        if (!r1 || !r2) return false;
+        return r1.start.getTime() === r2.start.getTime();
+      }
+
+      function checkLateReturnBan(rows, bookerName, targetBookingDate) {
+        const targetDate = parseDateOnly(targetBookingDate);
+        if (!targetDate) return null;
+        const targetWeek = getWeekRange(targetBookingDate);
+        if (!targetWeek) return null;
+
+        for (const row of rows) {
+          const name = String(row?.bookerName || row?.["ชื่อผู้จอง"] || "").trim();
+          if (name !== bookerName) continue;
+
+          const status = String(row?.status || row?.["สถานะ"] || row?.["จองสำเร็จ"] || "").trim();
+          if (status === "ยกเลิก") continue;
+
+          // ถ้าแอดมินกดปลดแบนให้รายการนี้แล้ว ให้ข้าม
+          const waived = row?.banWaived ?? row?.["ปลดแบน"];
+          if (waived === true || String(waived).toUpperCase() === "TRUE") continue;
+
+          const bookingDate = parseDateOnly(row?.bookingDate || row?.date || row?.["วันที่จอง"]);
+          if (!bookingDate) continue;
+
+          const bookingWeek = getWeekRange(bookingDate.toISOString().slice(0, 10));
+          if (!bookingWeek) continue;
+
+          const mileageEnd = row?.mileageEnd ?? row?.["เลขไมล์ตอนคืน"];
+          const hasMileageEnd =
+            mileageEnd !== "" &&
+            mileageEnd !== undefined &&
+            mileageEnd !== null &&
+            !Number.isNaN(Number(mileageEnd));
+          const isReturned = status === "คืนรถแล้ว" || hasMileageEnd;
+
+          const returnedAtRaw = row?.returnedAt || row?.["วันเวลาคืนรถ"] || "";
+          const returnedDate = parseDateOnly(returnedAtRaw);
+
+          const vehicle = String(
+            row?.vehicle || row?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row?.["รถที่เลือก"] || "ไม่ระบุรถ"
+          ).trim();
+          const dateText = bookingDate.toISOString().slice(0, 10);
+
+          // กรณีที่ 1: กรอกเลขไมล์แล้ว แต่กรอก "ข้ามสัปดาห์" -> แบนในสัปดาห์ที่กรอกช้า
+          if (isReturned && returnedDate && returnedDate > bookingWeek.end) {
+            if (isSameWeek(targetDate, returnedDate)) {
+              return `ผู้ใช้งาน "${bookerName}" ถูกระงับสิทธิ์การจองทั้งสัปดาห์นี้ เนื่องจากกรอกเลขไมล์ล่าช้าข้ามสัปดาห์ (รายการ ${vehicle} วันที่ ${dateText}) กรุณาติดต่อผู้ดูแลระบบหากต้องการปลดแบน`;
+            }
+          }
+
+          // กรณีที่ 2: ยังไม่กรอกเลขไมล์ และเลยสัปดาห์ที่จองไปแล้ว -> แบนในสัปดาห์ที่กำลังจะจอง
+          if (!isReturned && targetWeek.start > bookingWeek.end) {
+            return `ผู้ใช้งาน "${bookerName}" ถูกระงับสิทธิ์การจองทั้งสัปดาห์นี้ เนื่องจากค้างกรอกเลขไมล์ข้ามสัปดาห์ (รายการ ${vehicle} วันที่ ${dateText}) กรุณากรอกเลขไมล์ให้เรียบร้อยหรือติดต่อผู้ดูแลระบบเพื่อปลดแบน`;
+          }
+        }
+
+        return null;
+      }
+
       function checkAnyUnreturnedLocal(rows, bookerName) {
         for (const row of rows) {
           const name = String(row?.bookerName || row?.["ชื่อผู้จอง"] || "").trim();
@@ -1200,19 +1263,28 @@
 
         const quota = await checkQuotaUsage(bookerName, bookingDate, vehicle);
 
-        // ตรวจสอบการจองเวลาชนกับผู้อื่นก่อนบันทึก
+        // 1. ตรวจสอบการจองเวลาชนกับผู้อื่นก่อนบันทึก
         const conflict = findConflictingBooking(quota.rows || [], vehicle, bookingDate, start, end);
         if (conflict) {
           showConflictPopup(conflict);
           return;
         }
 
+        // 2. ตรวจสอบแบนอัตโนมัติทั้งสัปดาห์จากการกรอกเลขไมล์ล่าช้าข้ามสัปดาห์
+        const banMsg = checkLateReturnBan(quota.rows || [], bookerName, bookingDate);
+        if (banMsg) {
+          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${banMsg}</div>`;
+          return;
+        }
+
+        // 3. ตรวจสอบรายการค้างคืนรถในสัปดาห์เดียวกัน
         const unreturnedMsg = checkAnyUnreturnedLocal(quota.rows || [], bookerName);
         if (unreturnedMsg) {
           resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${unreturnedMsg}</div>`;
           return;
         }
 
+        // 4. ตรวจสอบโควต้ารายสัปดาห์
         if (quota.used >= quota.limit) {
           resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${bookerName} ใช้สิทธิ์สำหรับกลุ่มรถนี้ครบ ${quota.limit} วัน/สัปดาห์แล้ว</div>`;
           return;
