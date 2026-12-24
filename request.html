@@ -255,6 +255,84 @@
       list-style: none !important;
     }
 
+    /* ========== Popup แจ้งเตือนการจองชน ========== */
+    .conflict-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 7, 36, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+    }
+
+    .conflict-modal-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .conflict-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border-top: 5px solid #DC2626;
+      box-shadow: 0 20px 45px rgba(24, 7, 36, 0.28);
+      padding: 1.35rem 1.4rem 1.25rem;
+      color: #1F2937;
+      box-sizing: border-box;
+    }
+
+    .conflict-modal h3 {
+      margin: 0 0 0.35rem;
+      color: #991B1B;
+      font-size: 1.15rem;
+    }
+
+    .conflict-modal-sub {
+      margin: 0 0 0.9rem;
+      font-size: 0.9rem;
+      color: #4B5563;
+      line-height: 1.5;
+    }
+
+    .conflict-detail-box {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+
+    .conflict-detail-box strong {
+      color: #7F1D1D;
+    }
+
+    .conflict-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    .conflict-modal-actions button {
+      min-width: 110px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      border: 0;
+      background: var(--pea-purple, #6335A5);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .conflict-modal-actions button:hover {
+      background: var(--pea-purple-deep, #482477);
+    }
+
     /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
     @media (max-width: 768px) {
       html,
@@ -436,6 +514,11 @@
         align-items: flex-start;
         gap: 0.35rem;
       }
+
+      .conflict-modal-actions button {
+        width: 100%;
+        min-height: 44px;
+      }
     }
 
     @media print {
@@ -451,6 +534,7 @@
       .combo-list,
       .combo-arrow,
       .req-vehicle-rule,
+      .conflict-modal-backdrop,
       .main-footer {
         display: none !important;
       }
@@ -644,6 +728,18 @@
     </div>
   </main>
 
+  <!-- Popup แจ้งเตือนเมื่อเวลาจองชนกับคนอื่น -->
+  <div id="conflict-modal-backdrop" class="conflict-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="conflict-modal-title">
+    <div class="conflict-modal">
+      <h3 id="conflict-modal-title">ไม่สามารถจองได้ — เวลารถชนกัน</h3>
+      <p class="conflict-modal-sub">รถคันนี้มีผู้ใช้งานอื่นจองในช่วงเวลาดังกล่าวแล้ว กรุณาเลือกเวลาอื่นหรือเปลี่ยนคันรถ</p>
+      <div id="conflict-detail-box" class="conflict-detail-box"></div>
+      <div class="conflict-modal-actions">
+        <button type="button" id="btn-close-conflict-modal">ตกลง / เลือกเวลาใหม่</button>
+      </div>
+    </div>
+  </div>
+
   <footer id="contact" class="main-footer" role="contentinfo">
     <div class="container">
       <div class="footer-bottom">
@@ -764,6 +860,98 @@
       const endTimeInput = document.getElementById("field-end-time");
       const submitBtn = document.getElementById("btn-submit-booking");
       const resultBox = document.getElementById("booking-result");
+
+      const conflictBackdrop = document.getElementById("conflict-modal-backdrop");
+      const conflictDetailBox = document.getElementById("conflict-detail-box");
+      const btnCloseConflict = document.getElementById("btn-close-conflict-modal");
+
+      function escapeHtml(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function toMinutes(timeStr) {
+        const m = String(timeStr || "").match(/(\d{1,2}):(\d{2})/);
+        if (!m) return null;
+        return Number(m[1]) * 60 + Number(m[2]);
+      }
+
+      function formatTimeOnly(val) {
+        const s = String(val ?? "").trim();
+        if (!s) return "-";
+        const m = s.match(/(\d{1,2}:\d{2})/);
+        return m ? m[1] : s;
+      }
+
+      function findConflictingBooking(allBookings, vehicle, bookingDate, startTime, endTime) {
+        const newStart = toMinutes(startTime);
+        const newEnd = toMinutes(endTime);
+        if (newStart == null || newEnd == null) return null;
+
+        const targetVehicle = String(vehicle || "").trim().toLowerCase();
+        const targetDate = String(bookingDate || "").trim().slice(0, 10);
+
+        return allBookings.find((b) => {
+          const status = String(b?.status || b?.["สถานะ"] || b?.["จองสำเร็จ"] || "").trim();
+          if (/คืนรถแล้ว|คืนรถสำเร็จ|ยกเลิก/.test(status)) return false;
+
+          const mileageEnd = b?.mileageEnd ?? b?.["เลขไมล์ตอนคืน"];
+          const hasMileageEnd =
+            mileageEnd !== "" &&
+            mileageEnd !== undefined &&
+            mileageEnd !== null &&
+            !Number.isNaN(Number(mileageEnd));
+          if (hasMileageEnd) return false;
+
+          const bVehicle = String(
+            b?.vehicle || b?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || b?.["รถที่เลือก"] || b?.["ทะเบียนรถ"] || ""
+          ).trim().toLowerCase();
+          const bDateRaw = String(b?.bookingDate || b?.date || b?.["วันที่จอง"] || "").trim();
+          const bDate = /^\d{4}-\d{2}-\d{2}/.test(bDateRaw) ? bDateRaw.slice(0, 10) : bDateRaw;
+
+          if (bVehicle !== targetVehicle || bDate !== targetDate) return false;
+
+          const bStart = toMinutes(b?.startTime || b?.["เวลาเริ่ม"]);
+          const bEnd = toMinutes(b?.endTime || b?.["เวลาคืน"]);
+          if (bStart == null || bEnd == null) return false;
+
+          return newStart < bEnd && newEnd > bStart;
+        }) || null;
+      }
+
+      function showConflictPopup(conflict) {
+        if (!conflictBackdrop || !conflictDetailBox || !conflict) return;
+        const vehicle = conflict.vehicle || conflict["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || conflict["รถที่เลือก"] || "-";
+        const bookerName = conflict.bookerName || conflict["ชื่อผู้จอง"] || "ไม่ระบุชื่อ";
+        const bookingDate = String(conflict.bookingDate || conflict.date || conflict["วันที่จอง"] || "-").slice(0, 10);
+        const startFmt = formatTimeOnly(conflict.startTime || conflict["เวลาเริ่ม"]);
+        const endFmt = formatTimeOnly(conflict.endTime || conflict["เวลาคืน"]);
+        const purpose = conflict.purpose || conflict["วัตถุประสงค์"] || "";
+
+        conflictDetailBox.innerHTML = `
+          <div><strong>รถ:</strong> ${escapeHtml(vehicle)}</div>
+          <div><strong>ผู้จอง:</strong> ${escapeHtml(bookerName)}</div>
+          <div><strong>วันที่:</strong> ${escapeHtml(bookingDate)}</div>
+          <div><strong>ช่วงเวลาที่ใช้รถ:</strong> ${escapeHtml(startFmt)} – ${escapeHtml(endFmt)} น.</div>
+          ${purpose ? `<div><strong>วัตถุประสงค์:</strong> ${escapeHtml(purpose)}</div>` : ""}
+        `;
+        conflictBackdrop.hidden = false;
+      }
+
+      function closeConflictPopup() {
+        if (conflictBackdrop) conflictBackdrop.hidden = true;
+      }
+
+      btnCloseConflict?.addEventListener("click", closeConflictPopup);
+      conflictBackdrop?.addEventListener("click", (e) => {
+        if (e.target === conflictBackdrop) closeConflictPopup();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeConflictPopup();
+      });
 
       function getPolicy(vehicle) {
         return VEHICLE_POLICY[vehicle] || { quotaGroup: vehicle, limit: 2, allowed: null, label: "" };
@@ -1011,6 +1199,14 @@
         }
 
         const quota = await checkQuotaUsage(bookerName, bookingDate, vehicle);
+
+        // ตรวจสอบการจองเวลาชนกับผู้อื่นก่อนบันทึก
+        const conflict = findConflictingBooking(quota.rows || [], vehicle, bookingDate, start, end);
+        if (conflict) {
+          showConflictPopup(conflict);
+          return;
+        }
+
         const unreturnedMsg = checkAnyUnreturnedLocal(quota.rows || [], bookerName);
         if (unreturnedMsg) {
           resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${unreturnedMsg}</div>`;
