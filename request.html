@@ -255,7 +255,7 @@
       list-style: none !important;
     }
 
-    /* ========== Popup แจ้งเตือนการจองชน ========== */
+    /* ========== Popup แจ้งเตือนการจองชน & โทษแบน ========== */
     .conflict-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -265,6 +265,7 @@
       justify-content: center;
       padding: 1rem;
       z-index: 9999;
+      backdrop-filter: blur(2px);
     }
 
     .conflict-modal-backdrop[hidden] {
@@ -281,6 +282,18 @@
       padding: 1.35rem 1.4rem 1.25rem;
       color: #1F2937;
       box-sizing: border-box;
+      animation: modalPopIn 0.18s ease-out;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     .conflict-modal h3 {
@@ -304,6 +317,7 @@
       font-size: 0.92rem;
       line-height: 1.65;
       margin-bottom: 1rem;
+      color: #7F1D1D;
     }
 
     .conflict-detail-box strong {
@@ -331,6 +345,14 @@
 
     .conflict-modal-actions button:hover {
       background: var(--pea-purple-deep, #482477);
+    }
+
+    .conflict-modal-actions button.is-danger {
+      background: #DC2626;
+    }
+
+    .conflict-modal-actions button.is-danger:hover {
+      background: #B91C1C;
     }
 
     /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
@@ -740,6 +762,18 @@
     </div>
   </div>
 
+  <!-- Popup แจ้งเตือนเมื่อถูกระงับสิทธิ์ / ค้างกรอกเลขไมล์ -->
+  <div id="ban-modal-backdrop" class="conflict-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ban-modal-title">
+    <div class="conflict-modal">
+      <h3 id="ban-modal-title">ไม่สามารถจองได้ — ถูกระงับสิทธิ์ชั่วคราว</h3>
+      <p class="conflict-modal-sub" id="ban-modal-subtitle">กรุณาตรวจสอบรายละเอียดด้านล่างก่อนทำรายการใหม่</p>
+      <div id="ban-detail-box" class="conflict-detail-box"></div>
+      <div class="conflict-modal-actions">
+        <button type="button" id="btn-close-ban-modal" class="is-danger">รับทราบ</button>
+      </div>
+    </div>
+  </div>
+
   <footer id="contact" class="main-footer" role="contentinfo">
     <div class="container">
       <div class="footer-bottom">
@@ -865,6 +899,12 @@
       const conflictDetailBox = document.getElementById("conflict-detail-box");
       const btnCloseConflict = document.getElementById("btn-close-conflict-modal");
 
+      const banBackdrop = document.getElementById("ban-modal-backdrop");
+      const banTitleEl = document.getElementById("ban-modal-title");
+      const banSubtitleEl = document.getElementById("ban-modal-subtitle");
+      const banDetailBox = document.getElementById("ban-detail-box");
+      const btnCloseBan = document.getElementById("btn-close-ban-modal");
+
       function escapeHtml(v) {
         return String(v ?? "")
           .replace(/&/g, "&amp;")
@@ -945,12 +985,36 @@
         if (conflictBackdrop) conflictBackdrop.hidden = true;
       }
 
+      function showBanPopup(message, title = "ไม่สามารถจองได้ — ถูกระงับสิทธิ์ชั่วคราว", subtitle = "กรุณากรอกเลขไมล์ให้เรียบร้อยหรือติดต่อผู้ดูแลระบบเพื่อปลดแบน") {
+        if (!banBackdrop || !banDetailBox) {
+          alert(message);
+          return;
+        }
+        if (banTitleEl) banTitleEl.textContent = title;
+        if (banSubtitleEl) banSubtitleEl.textContent = subtitle;
+        banDetailBox.innerHTML = escapeHtml(message);
+        banBackdrop.hidden = false;
+      }
+
+      function closeBanPopup() {
+        if (banBackdrop) banBackdrop.hidden = true;
+      }
+
       btnCloseConflict?.addEventListener("click", closeConflictPopup);
       conflictBackdrop?.addEventListener("click", (e) => {
         if (e.target === conflictBackdrop) closeConflictPopup();
       });
+
+      btnCloseBan?.addEventListener("click", closeBanPopup);
+      banBackdrop?.addEventListener("click", (e) => {
+        if (e.target === banBackdrop) closeBanPopup();
+      });
+
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeConflictPopup();
+        if (e.key === "Escape") {
+          closeConflictPopup();
+          closeBanPopup();
+        }
       });
 
       function getPolicy(vehicle) {
@@ -1270,17 +1334,27 @@
           return;
         }
 
-        // 2. ตรวจสอบแบนอัตโนมัติทั้งสัปดาห์จากการกรอกเลขไมล์ล่าช้าข้ามสัปดาห์
+        // 2. ตรวจสอบแบนอัตโนมัติทั้งสัปดาห์จากการกรอกเลขไมล์ล่าช้าข้ามสัปดาห์ (เด้ง Popup)
         const banMsg = checkLateReturnBan(quota.rows || [], bookerName, bookingDate);
         if (banMsg) {
-          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${banMsg}</div>`;
+          resultBox.innerHTML = "";
+          showBanPopup(
+            banMsg,
+            "ไม่สามารถจองได้ — ถูกระงับสิทธิ์ชั่วคราว",
+            "กรุณากรอกเลขไมล์ให้เรียบร้อยหรือติดต่อผู้ดูแลระบบเพื่อปลดแบน"
+          );
           return;
         }
 
-        // 3. ตรวจสอบรายการค้างคืนรถในสัปดาห์เดียวกัน
+        // 3. ตรวจสอบรายการค้างคืนรถในสัปดาห์เดียวกัน (เด้ง Popup)
         const unreturnedMsg = checkAnyUnreturnedLocal(quota.rows || [], bookerName);
         if (unreturnedMsg) {
-          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${unreturnedMsg}</div>`;
+          resultBox.innerHTML = "";
+          showBanPopup(
+            unreturnedMsg,
+            "ไม่สามารถจองได้ — มียอดค้างคืนรถ",
+            "กรุณากรอกเลขไมล์คืนรถรายการก่อนหน้าให้เรียบร้อยก่อนจองใหม่"
+          );
           return;
         }
 
