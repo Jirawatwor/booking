@@ -1702,7 +1702,23 @@
         const session = getSession();
         const isAdmin = session?.role === "admin";
         const rawBookings = remoteBookingsCache ?? readJson(BOOKINGS_KEY, []);
-        const allList = Array.isArray(rawBookings) ? rawBookings : [];
+        const rawList = Array.isArray(rawBookings) ? rawBookings : [];
+
+        // แยกสิทธิ์: Admin เห็นทั้งหมด, Officer เห็นเฉพาะรายการของตัวเอง
+        const myUser = String(session?.username || "").trim().toLowerCase();
+        const myName = String(session?.fullname || "").trim();
+        const allList = isAdmin
+          ? rawList
+          : rawList.filter((b) => {
+              const ownerUser = String(
+                b?.createdBy || b?.ownerUsername || b?.["ผู้ทำรายการ"] || ""
+              ).trim().toLowerCase();
+              const bookerName = String(
+                b?.bookerName || b?.["ชื่อผู้จอง"] || ""
+              ).trim();
+
+              return (ownerUser && ownerUser === myUser) || (myName && bookerName === myName);
+            });
 
         let returnedCount = 0;
         let totalDistance = 0;
