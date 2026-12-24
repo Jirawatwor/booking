@@ -696,7 +696,7 @@
   <script>
     (() => {
       const API_URL = "https://script.google.com/macros/s/AKfycbz3UFuY2b94IF5sHXshYOokq4SCa6anuLyRPhLbiK6JeLfu4ksLOpjhhRnNFe06EPZg/exec";
-      const STORAGE_KEY = "pea_vehicle_bookings_v1";
+      const STORAGE_KEY = "pea_vehicle_bookings_v2";
       const VEHICLES = ["2ขศ 8934 กทม", "4ขน 4850 กทม", "ผธ 4059 สงขลา", "กท 8233 สงขลา"];
       const THAI_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 
@@ -764,7 +764,7 @@
         if (!row || typeof row !== "object") return null;
         const bookingDate = normalizeDateStr(row.bookingDate || row.booking_date || row.date || row["วันที่จอง"] || "");
         const bookerName = String(row.bookerName || row.booker_name || row.name || row["ชื่อผู้จอง"] || "").trim();
-        const vehicle = String(row.vehicle || row.vehiclePlate || row["รถที่เลือก"] || row["ทะเบียนรถ"] || "").trim();
+        const vehicle = String(row.vehicle || row.vehiclePlate || row["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row["รถที่เลือก"] || row["ทะเบียนรถ"] || "").trim();
         const startTime = normalizeTimeStr(row.startTime || row.start_time || row["เวลาเริ่ม"] || "");
         const endTime = normalizeTimeStr(row.endTime || row.end_time || row["เวลาคืน"] || "");
         const purpose = String(row.purpose || row["วัตถุประสงค์"] || "").trim();
@@ -789,45 +789,51 @@
       }
 
       async function loadBookings() {
-        // แสดงข้อมูลจากเครื่องและวาดปฏิทินทันที เพื่อไม่ให้หน้าค้างว่าง
-        const localRows = readLocalBookings();
-        bookings = localRows;
-        populateBookerFilter();
+        // วาดตารางปฏิทินทันทีระหว่างรอข้อมูลจาก Google Sheet
         render();
-        statusEl.textContent = localRows.length
-          ? `แสดงข้อมูลจากเครื่อง (${bookings.length} รายการ) • กำลังซิงก์ Google Sheet...`
-          : "กำลังซิงก์ข้อมูลจาก Google Sheet...";
+        statusEl.textContent = "กำลังซิงก์ข้อมูลล่าสุดจาก Google Sheet...";
 
         const controller = new AbortController();
         const timerId = setTimeout(() => controller.abort(), 6000);
 
+        let fetchedRemote = false;
         let remoteRows = [];
+
         try {
-          const res = await fetch(`${API_URL}?action=list_requests&_ts=${Date.now()}`, {
+          const res = await fetch(`${API_URL}?action=listBookings&_ts=${Date.now()}`, {
             cache: "no-store",
             signal: controller.signal
           });
           const data = await res.json().catch(() => null);
-          const list = Array.isArray(data) ? data : (data?.data || data?.rows || []);
-          remoteRows = list.map(normalizeBooking).filter(Boolean);
+          const list = Array.isArray(data) ? data : (data?.records || data?.data || data?.rows || null);
+          if (res.ok && Array.isArray(list)) {
+            remoteRows = list.map(normalizeBooking).filter(Boolean);
+            fetchedRemote = true;
+          }
         } catch {
-          remoteRows = [];
+          fetchedRemote = false;
         } finally {
           clearTimeout(timerId);
         }
 
-        if (remoteRows.length) {
-          const merged = new Map();
-          [...remoteRows, ...localRows].forEach((item, idx) => {
-            const key = item.id || `${item.bookingDate}|${item.vehicle}|${item.bookerName}|${item.startTime}|${idx}`;
-            if (!merged.has(key)) merged.set(key, item);
-          });
-          bookings = Array.from(merged.values());
+        if (fetchedRemote) {
+          // ยึดข้อมูลจาก Google Sheet เป็นหลักเสมอ (รวมถึงกรณีลบหมดจนเป็น [])
+          bookings = remoteRows;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteRows));
+            localStorage.removeItem("pea_vehicle_bookings_v1");
+          } catch {
+            // ignore storage errors
+          }
           populateBookerFilter();
           render();
           statusEl.textContent = `อัปเดตจาก Google Sheet แล้ว (${bookings.length} รายการ)`;
         } else {
-          statusEl.textContent = `แสดงข้อมูลจากเครื่อง (${bookings.length} รายการ)`;
+          // กรณีเชื่อมต่อไม่ได้จริงๆ จึงใช้ข้อมูลสำรองในเครื่อง
+          bookings = readLocalBookings();
+          populateBookerFilter();
+          render();
+          statusEl.textContent = `เชื่อมต่อ Google Sheet ไม่ได้ — แสดงข้อมูลสำรองในเครื่อง (${bookings.length} รายการ)`;
         }
       }
 
