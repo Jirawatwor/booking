@@ -13,7 +13,8 @@
   <link rel="apple-touch-icon" href="assets/img/pea-logo.png" />
   <style>
     .staff-wrap {
-      padding-block: 2rem 3.5rem;
+      padding-block: 2.25rem 3.5rem;
+      scroll-margin-top: 90px;
     }
 
     .staff-card {
@@ -146,7 +147,6 @@
       margin-bottom: 0.75rem;
     }
 
-    /* ช่องค้นหาชื่อพนักงาน (เฉพาะ Admin) แบบ Custom Combo Dropdown */
     .admin-search-bar {
       display: flex;
       flex-wrap: wrap;
@@ -270,7 +270,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: var(--text-sm);
-      min-width: 920px;
+      min-width: 1060px;
     }
 
     .dash-table th,
@@ -287,11 +287,18 @@
       font-weight: 700;
     }
 
+    .dash-table th.col-ban,
+    .dash-table td.col-ban {
+      text-align: center;
+      width: 125px;
+      white-space: nowrap;
+    }
+
     .booking-actions {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
     }
 
     .btn-return-car {
@@ -338,6 +345,34 @@
     }
 
     .btn-cancel-booking:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-unban {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 0.85rem;
+      border: 1px solid #F59E0B;
+      border-radius: var(--radius-sm);
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .btn-unban:hover:not(:disabled) {
+      background: #D97706;
+      border-color: #D97706;
+      color: #FFFFFF;
+    }
+
+    .btn-unban:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
@@ -418,6 +453,28 @@
       color: #166534;
     }
 
+    .role-badge.is-banned {
+      display: inline-block;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      margin-top: 0.25rem;
+      white-space: normal;
+      line-height: 1.35;
+      border-radius: 8px;
+    }
+
+    .role-badge.is-waived {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #075985;
+      border: 1px solid #BAE6FD;
+      margin-top: 0.25rem;
+      white-space: normal;
+      line-height: 1.35;
+      border-radius: 8px;
+    }
+
     .log-list {
       display: grid;
       gap: 0.45rem;
@@ -480,7 +537,6 @@
       }
     }
 
-    /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
     @media (max-width: 768px) {
       html,
       body {
@@ -629,7 +685,6 @@
         gap: 0.4rem 0.6rem;
       }
 
-      /* แปลงตารางรายการจองรถ & ตารางกระจายสิทธิ์ เป็นการ์ดแนวตั้งอ่านง่าย */
       .dash-table-wrap {
         overflow: visible;
         border: 0;
@@ -675,15 +730,15 @@
         padding-top: 0.55rem;
       }
 
-      /* ป้ายหัวข้อกำกับในตารางรายการจองรถ (7 คอลัมน์) */
       #bookings-tbody td:nth-child(1)::before { content: "รหัสจอง: "; font-weight: 700; color: var(--pea-purple-deep); }
       #bookings-tbody td:nth-child(2)::before { content: "วันที่ / เวลา: "; font-weight: 700; color: var(--pea-purple-deep); }
       #bookings-tbody td:nth-child(3)::before { content: "ผู้ใช้งานรถ: "; font-weight: 700; color: var(--pea-purple-deep); }
       #bookings-tbody td:nth-child(4)::before { content: "รถ / วัตถุประสงค์: "; font-weight: 700; color: var(--pea-purple-deep); }
       #bookings-tbody td:nth-child(5)::before { content: "ไมล์ / ระยะทาง: "; font-weight: 700; color: var(--pea-purple-deep); }
       #bookings-tbody td:nth-child(6)::before { content: "สถานะ: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #bookings-tbody td:nth-child(7)::before { content: "การจัดการ: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #bookings-tbody td:nth-child(8)::before { content: "จัดการโทษแบน: "; font-weight: 700; color: var(--pea-purple-deep); }
 
-      /* ป้ายหัวข้อกำกับในตารางกระจายสิทธิ์บัญชี (6 คอลัมน์) */
       #users-tbody td:nth-child(1)::before { content: "รหัสพนักงาน: "; font-weight: 700; color: var(--pea-purple-deep); }
       #users-tbody td:nth-child(2)::before { content: "ชื่อ-นามสกุล: "; font-weight: 700; color: var(--pea-purple-deep); }
       #users-tbody td:nth-child(3)::before { content: "แผนก: "; font-weight: 700; color: var(--pea-purple-deep); }
@@ -748,7 +803,6 @@
   </header>
 
   <main class="container staff-wrap">
-    <!-- มุมมอง: เข้าสู่ระบบ / สมัครสมาชิกเจ้าหน้าที่ -->
     <section id="auth-view" class="staff-card auth-box" aria-label="เข้าสู่ระบบเจ้าหน้าที่">
       <h1 style="margin:0 0 0.25rem;color:var(--pea-purple-deep);font-size:var(--text-xl);">
         พื้นที่สำหรับเจ้าหน้าที่ PEA
@@ -762,7 +816,6 @@
         <button type="button" class="staff-tab-btn" data-auth-tab="register">สมัครบัญชีเจ้าหน้าที่</button>
       </div>
 
-      <!-- ฟอร์มเข้าสู่ระบบ -->
       <form id="login-form" class="pea-form">
         <label class="pea-field">
           <span>รหัสพนักงาน / Username</span>
@@ -776,7 +829,6 @@
         <div id="login-msg"></div>
       </form>
 
-      <!-- ฟอร์มสมัครสมาชิกเจ้าหน้าที่ (อนุมัติอัตโนมัติ) -->
       <form id="register-form" class="pea-form" hidden>
         <label class="pea-field">
           <span>รหัสพนักงาน / Username</span>
@@ -807,7 +859,6 @@
       </form>
     </section>
 
-    <!-- มุมมอง: แดชบอร์ดเจ้าหน้าที่ -->
     <section id="dashboard-view" class="staff-card" hidden aria-label="แดชบอร์ดจัดการการจองรถ">
       <div class="dash-head">
         <div>
@@ -833,7 +884,6 @@
         <div class="stat-tile"><strong id="stat-distance">0</strong>รวมระยะทาง (กม.)</div>
       </div>
 
-      <!-- รายการจองรถและเลขไมล์ -->
       <div class="dash-section">
         <div class="dash-section-head">
           <h2 style="margin:0;font-size:var(--text-lg);color:var(--pea-purple-deep);">
@@ -841,7 +891,6 @@
           </h2>
         </div>
 
-        <!-- ช่องค้นหาชื่อพนักงาน (เฉพาะ Admin) แบบ Custom Combo Dropdown -->
         <div id="admin-search-bar" class="admin-search-bar" hidden>
           <div class="combo-wrap" id="admin-booker-combo">
             <input
@@ -871,6 +920,7 @@
                 <th>ไมล์รับ / ไมล์คืน / ระยะทาง</th>
                 <th>สถานะ</th>
                 <th>การจัดการ</th>
+                <th class="col-ban">จัดการโทษแบน</th>
               </tr>
             </thead>
             <tbody id="bookings-tbody"></tbody>
@@ -878,7 +928,6 @@
         </div>
       </div>
 
-      <!-- เฉพาะ Admin: จัดการบัญชีและกระจายสิทธิ์เจ้าหน้าที่ -->
       <div id="admin-users-section" class="dash-section" hidden>
         <h2 style="margin:0 0 0.65rem;font-size:var(--text-lg);color:var(--pea-purple-deep);">
           กระจายสิทธิ์และจัดการบัญชีเจ้าหน้าที่ (เฉพาะ Admin)
@@ -921,7 +970,6 @@
   <script src="assets/js/main.js" defer></script>
   <script>
     (() => {
-      // จัดการเมนู 3 ขีดบนมือถือโดยตรง (ป้องกัน assets/js/main.js สลับคลาสซ้อน)
       const navToggleBtn = document.querySelector(".nav-toggle");
       const primaryNav = document.getElementById("primary-navigation");
 
@@ -973,6 +1021,7 @@
       const AUDIT_KEY = "pea_staff_audit_v1";
       const STAFF_INVITE_CODE = "PEA-HYA-2026";
       const POLL_INTERVAL_MS = 10000;
+      const BAN_REASON_TEXT = "โดนระงับ1อาทิตย์เนื่องจากไม่ได้ทำการกรอกเลขไมล์หลังใช้งาน";
 
       const authView = document.getElementById("auth-view");
       const dashView = document.getElementById("dashboard-view");
@@ -1015,6 +1064,51 @@
         if (!s) return "-";
         const m = s.match(/(\d{1,2}:\d{2})/);
         return m ? m[1] : s;
+      }
+
+      function parseDateOnly(val) {
+        if (!val) return null;
+        const s = String(val).trim();
+        const d = /^\d{4}-\d{2}-\d{2}/.test(s)
+          ? new Date(`${s.slice(0, 10)}T00:00:00`)
+          : new Date(s);
+        return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      function getSundayWeekKey(dateInput) {
+        const d = parseDateOnly(dateInput);
+        if (!d) return "";
+        const sunday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+        return `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, "0")}-${String(sunday.getDate()).padStart(2, "0")}`;
+      }
+
+      function isBanWaived(b) {
+        const val = b?.banWaived ?? b?.["ปลดแบน"];
+        return val === true || String(val || "").trim().toUpperCase() === "TRUE";
+      }
+
+      function isBookingLateBanned(b) {
+        if (isBanWaived(b)) return false;
+        if (typeof b?.isLateBanActive === "boolean") return b.isLateBanActive;
+
+        const status = String(b?.status || b?.["สถานะ"] || b?.["จองสำเร็จ"] || "").trim();
+        if (status === "ยกเลิก") return false;
+
+        const bookingWeek = getSundayWeekKey(b?.bookingDate || b?.date || b?.["วันที่จอง"]);
+        if (!bookingWeek) return false;
+
+        const currentWeek = getSundayWeekKey(new Date());
+        const hasEnd = b?.mileageEnd !== "" && b?.mileageEnd != null && !Number.isNaN(Number(b.mileageEnd));
+        const isReturned = hasEnd || status === "คืนรถแล้ว" || status === "คืนรถสำเร็จ";
+        const returnedWeek = getSundayWeekKey(b?.returnedAt || b?.["วันเวลาคืนรถ"] || "");
+
+        if (isReturned && returnedWeek && returnedWeek > bookingWeek && currentWeek === returnedWeek) {
+          return true;
+        }
+        if (!isReturned && currentWeek > bookingWeek) {
+          return true;
+        }
+        return false;
       }
 
       async function sha256(text) {
@@ -1540,6 +1634,69 @@
         }
       }
 
+      async function handleWaiveBan(btn) {
+        const session = getSession();
+        if (!session?.token || session.role !== "admin") {
+          alert("เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถปลดแบนได้");
+          return;
+        }
+
+        const isActuallyBanned = btn.dataset.banned === "1";
+        const bookerName = btn.dataset.name || "";
+
+        if (!isActuallyBanned) {
+          alert(`บัญชีนี้ใช้งานได้ปกติ (${bookerName || "รายการนี้"} ยังไม่ถูกแบน)`);
+          return;
+        }
+
+        const rowNum = Number(btn.dataset.row || 0);
+        const id = btn.dataset.id || (rowNum ? `ROW-${rowNum}` : "");
+        const vehicle = btn.dataset.vehicle || "";
+
+        const ok = window.confirm(
+          `ยืนยันปลดแบนให้ "${bookerName}" (รายการ ${id || rowNum} / ${vehicle})?`
+        );
+        if (!ok) return;
+
+        const prevText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "กำลังปลดแบน...";
+
+        try {
+          const res = await apiPost("waive_ban", {
+            rowNum,
+            trackingCode: id,
+            id,
+            bookerName,
+            vehicle,
+            waived: true
+          });
+          if (!res || res.ok === false) {
+            alert(res?.message || "ปลดแบนไม่สำเร็จ");
+            btn.disabled = false;
+            btn.textContent = prevText;
+            return;
+          }
+
+          if (Array.isArray(remoteBookingsCache)) {
+            remoteBookingsCache = remoteBookingsCache.map((item) => {
+              const itemRow = Number(item?.rowNum || String(item?.id || "").replace(/^ROW-/i, "") || 0);
+              if ((rowNum && itemRow === rowNum) || (id && String(item?.id || "") === id)) {
+                return { ...item, banWaived: true, isLateBanActive: false };
+              }
+              return item;
+            });
+          }
+          addLocalAudit(session.username, `ปลดแบนสำเร็จ รายการ ${id || rowNum} (${bookerName} / ${vehicle})`);
+          await syncRemoteDashboard(true);
+          alert(`ปลดแบนสำเร็จสำหรับ "${bookerName}"`);
+        } catch (err) {
+          alert(`เชื่อมต่อ Google Sheet ไม่สำเร็จ: ${err.message || err}`);
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
+
       function renderBookingsTable() {
         if (!bookingsTbody) return;
         const session = getSession();
@@ -1547,7 +1704,6 @@
         const rawBookings = remoteBookingsCache ?? readJson(BOOKINGS_KEY, []);
         const allList = Array.isArray(rawBookings) ? rawBookings : [];
 
-        // สรุปตัวเลขภาพรวมด้านบน (ทั้งหมด)
         let returnedCount = 0;
         let totalDistance = 0;
         const uniqueNames = new Set();
@@ -1570,7 +1726,6 @@
         document.getElementById("stat-returned").textContent = String(returnedCount);
         document.getElementById("stat-distance").textContent = String(totalDistance);
 
-        // เติมรายชื่อใน Custom Combo Dropdown สำหรับ Admin ค้นหา
         if (adminSearchBar) {
           adminSearchBar.hidden = !isAdmin;
         }
@@ -1579,14 +1734,12 @@
           renderAdminBookerCombo(adminBookerSearch?.value || "");
         }
 
-        // กรองรายการตามชื่อที่ Admin ค้นหา
         const query = isAdmin ? (adminBookerSearch?.value || "").trim() : "";
         const qLower = query.toLowerCase();
         const list = query
           ? allList.filter((b) => String(b.bookerName || "").toLowerCase().includes(qLower))
           : allList;
 
-        // แสดงกล่องสรุปชื่อพนักงานและประวัติการจองเมื่อมีการค้นหา
         if (adminSearchSummary) {
           if (isAdmin && query) {
             let qReturned = 0;
@@ -1629,8 +1782,8 @@
 
         if (!list.length) {
           bookingsTbody.innerHTML = query
-            ? `<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);padding:1.25rem;">ไม่พบประวัติการจองรถของ "${escapeHtml(query)}"</td></tr>`
-            : `<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);padding:1.25rem;">ยังไม่มีรายการจองรถ</td></tr>`;
+            ? `<tr><td colspan="8" style="text-align:center;color:var(--color-text-muted);padding:1.25rem;">ไม่พบประวัติการจองรถของ "${escapeHtml(query)}"</td></tr>`
+            : `<tr><td colspan="8" style="text-align:center;color:var(--color-text-muted);padding:1.25rem;">ยังไม่มีรายการจองรถ</td></tr>`;
           return;
         }
 
@@ -1643,6 +1796,9 @@
             const displayStatus = isReturned
               ? "คืนรถแล้ว"
               : (b.status && !/รอเบิกกุญแจ/i.test(b.status) ? b.status : "จองสำเร็จ");
+
+            const waived = isBanWaived(b);
+            const lateBanned = isBookingLateBanned(b);
 
             const startFmt = formatTimeOnly(b.startTime);
             const endFmt = formatTimeOnly(b.endTime);
@@ -1659,8 +1815,14 @@
               `&vehicle=${encodeURIComponent(b.vehicle || "")}` +
               `&date=${encodeURIComponent(b.bookingDate || "")}`;
 
+            const statusBadges = [
+              `<span class="role-badge ${isReturned ? "is-ok" : "is-booked"}">${escapeHtml(displayStatus)}</span>`,
+              lateBanned ? `<span class="role-badge is-banned">${escapeHtml(BAN_REASON_TEXT)}</span>` : "",
+              waived ? `<span class="role-badge is-waived">ปลดแบนแล้ว</span>` : ""
+            ].filter(Boolean).join("<br />");
+
             const actionCell = isReturned
-              ? `<span class="role-badge is-ok">คืนรถสำเร็จ</span>`
+              ? `<div class="booking-actions"><span class="role-badge is-ok">คืนรถสำเร็จ</span></div>`
               : `
                 <div class="booking-actions">
                   <a href="${trackUrl}" class="btn-return-car">คืนรถ</a>
@@ -1675,6 +1837,18 @@
                 </div>
               `;
 
+            const banActionCell = isAdmin
+              ? `<button
+                  type="button"
+                  class="btn-unban"
+                  data-row="${escapeHtml(rowNum)}"
+                  data-id="${escapeHtml(b.id || "")}"
+                  data-name="${escapeHtml(b.bookerName || "")}"
+                  data-vehicle="${escapeHtml(b.vehicle || "")}"
+                  data-banned="${lateBanned ? "1" : "0"}"
+                >ปลดแบน</button>`
+              : `<span style="color:var(--color-text-muted);font-size:0.8rem;">-</span>`;
+
             return `
               <tr>
                 <td><strong>${escapeHtml(b.id || "-")}</strong></td>
@@ -1688,8 +1862,9 @@
                   <span style="color:var(--color-text-muted);font-size:0.8rem;">${escapeHtml(b.purpose || "-")}</span>
                 </td>
                 <td>${mileageCell}</td>
-                <td><span class="role-badge ${isReturned ? "is-ok" : "is-booked"}">${escapeHtml(displayStatus)}</span></td>
+                <td>${statusBadges}</td>
                 <td>${actionCell}</td>
+                <td class="col-ban">${banActionCell}</td>
               </tr>
             `;
           })
@@ -1697,6 +1872,10 @@
 
         bookingsTbody.querySelectorAll(".btn-cancel-booking").forEach((btn) => {
           btn.addEventListener("click", () => handleCancelBooking(btn));
+        });
+
+        bookingsTbody.querySelectorAll(".btn-unban").forEach((btn) => {
+          btn.addEventListener("click", () => handleWaiveBan(btn));
         });
       }
 
