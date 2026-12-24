@@ -71,7 +71,6 @@
       color: var(--pea-purple);
     }
 
-    /* ========== กล่องแจ้งให้เข้าสู่ระบบก่อนจองรถ ========== */
     .auth-required-box {
       text-align: center;
       padding: 2.5rem 1.5rem;
@@ -262,6 +261,11 @@
       overflow-wrap: anywhere;
     }
 
+    .success-detail-box .req-track-code-badge {
+      background: #DCFCE7;
+      color: #14532D;
+    }
+
     .req-result-actions {
       display: inline-flex;
       flex-wrap: wrap;
@@ -277,7 +281,7 @@
       list-style: none !important;
     }
 
-    /* ========== Popup แจ้งเตือนการจองชน & โทษแบน ========== */
+    /* ========== Popup แจ้งเตือนการจองชน / โทษแบน / จองสำเร็จ ========== */
     .conflict-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -308,14 +312,8 @@
     }
 
     @keyframes modalPopIn {
-      from {
-        opacity: 0;
-        transform: scale(0.94);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .conflict-modal h3 {
@@ -377,241 +375,126 @@
       background: #B91C1C;
     }
 
-    /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
+    .success-modal {
+      border-top-color: #16A34A;
+    }
+
+    .success-modal h3 {
+      margin: 0 0 0.35rem;
+      color: #166534;
+      font-size: 1.15rem;
+    }
+
+    .success-detail-box {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+      color: #14532D;
+    }
+
+    .success-detail-box strong {
+      color: #166534;
+    }
+
+    .success-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.55rem;
+    }
+
+    .success-modal-actions .btn-success-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #16A34A;
+      background: #FFFFFF;
+      color: #15803D;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .success-modal-actions .btn-success-link:hover {
+      background: #DCFCE7;
+    }
+
+    .success-modal-actions .btn-success-close {
+      min-width: 105px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      border: 0;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .success-modal-actions .btn-success-close:hover {
+      background: #15803D;
+    }
+
     @media (max-width: 768px) {
-      html,
-      body {
-        max-width: 100%;
-        overflow-x: clip;
-      }
-
-      .main-header {
-        position: relative;
-        z-index: 100;
-      }
-
-      .main-header .header-inner {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-      }
-
+      html, body { max-width: 100%; overflow-x: clip; }
+      .main-header { position: relative; z-index: 100; }
+      .main-header .header-inner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
       .nav-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 42px;
-        height: 42px;
-        flex-shrink: 0;
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.12);
-        color: #FFFFFF;
-        font-size: 1.25rem;
-        line-height: 1;
-        cursor: pointer;
-        position: relative;
-        z-index: 120;
-        pointer-events: auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 42px; height: 42px; flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 8px;
+        background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+        font-size: 1.25rem; line-height: 1; cursor: pointer;
+        position: relative; z-index: 120; pointer-events: auto;
         -webkit-tap-highlight-color: transparent;
       }
-
       #primary-navigation.main-nav {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
         background: var(--pea-purple-deep, #4A0D5E);
         border-top: 1px solid rgba(255, 255, 255, 0.16);
         box-shadow: 0 12px 24px rgba(24, 7, 36, 0.28);
-        padding: 0.5rem 0.75rem 0.85rem;
-        z-index: 110;
+        padding: 0.5rem 0.75rem 0.85rem; z-index: 110;
       }
-
-      #primary-navigation.main-nav.is-open,
-      #primary-navigation.main-nav.open {
-        display: block !important;
+      #primary-navigation.main-nav.is-open, #primary-navigation.main-nav.open { display: block !important; }
+      #primary-navigation.main-nav .nav-list { display: flex !important; flex-direction: column; gap: 0.25rem; width: 100%; margin: 0; padding: 0; }
+      #primary-navigation.main-nav .nav-item { width: 100%; }
+      #primary-navigation.main-nav .nav-link { display: block; width: 100%; padding: 0.7rem 0.85rem; border-radius: 8px; color: #FFFFFF; text-decoration: none; font-size: 0.95rem; box-sizing: border-box; }
+      #primary-navigation.main-nav .nav-link.active, #primary-navigation.main-nav .nav-link:hover { background: rgba(255, 255, 255, 0.16); }
+      .container, .req-page-wrap, .req-sheet, .pea-form, .req-meta-right, .req-section-box, .req-grid-2, .pea-field, .combo-wrap { max-width: 100%; min-width: 0; box-sizing: border-box; }
+      .req-page-wrap { padding-inline: 0.75rem; padding-block: 1rem 2.5rem; }
+      .req-sheet { padding: 1.1rem 0.9rem 1.4rem; border-radius: var(--radius-md); overflow-x: clip; }
+      .req-section-box { padding: 0.85rem; }
+      .req-toolbar { flex-direction: column; align-items: stretch; }
+      .req-toolbar > a, .req-toolbar-actions { width: 100%; }
+      .req-toolbar-actions > * { flex: 1 1 140px; text-align: center; justify-content: center; }
+      .req-meta-right, .req-grid-2 { grid-template-columns: 1fr; }
+      .req-meta-right { max-width: 100%; margin-left: 0; }
+      .req-form-actions { display: grid; grid-template-columns: 1fr; }
+      .req-form-actions button { width: 100%; min-height: 46px; }
+      .pea-field input, .pea-field select, .pea-field textarea, input[type="date"], input[type="time"] {
+        display: block; width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+        box-sizing: border-box; font-size: 16px; min-height: 44px;
       }
-
-      #primary-navigation.main-nav .nav-list {
-        display: flex !important;
-        flex-direction: column;
-        gap: 0.25rem;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-      }
-
-      #primary-navigation.main-nav .nav-item {
-        width: 100%;
-      }
-
-      #primary-navigation.main-nav .nav-link {
-        display: block;
-        width: 100%;
-        padding: 0.7rem 0.85rem;
-        border-radius: 8px;
-        color: #FFFFFF;
-        text-decoration: none;
-        font-size: 0.95rem;
-        box-sizing: border-box;
-      }
-
-      #primary-navigation.main-nav .nav-link.active,
-      #primary-navigation.main-nav .nav-link:hover {
-        background: rgba(255, 255, 255, 0.16);
-      }
-
-      .container,
-      .req-page-wrap,
-      .req-sheet,
-      .pea-form,
-      .req-meta-right,
-      .req-section-box,
-      .req-grid-2,
-      .pea-field,
-      .combo-wrap {
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-      }
-
-      .req-page-wrap {
-        padding-inline: 0.75rem;
-        padding-block: 1rem 2.5rem;
-      }
-
-      .req-sheet {
-        padding: 1.1rem 0.9rem 1.4rem;
-        border-radius: var(--radius-md);
-        overflow-x: clip;
-      }
-
-      .req-section-box {
-        padding: 0.85rem;
-      }
-
-      .req-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .req-toolbar > a,
-      .req-toolbar-actions {
-        width: 100%;
-      }
-
-      .req-toolbar-actions > * {
-        flex: 1 1 140px;
-        text-align: center;
-        justify-content: center;
-      }
-
-      .req-meta-right,
-      .req-grid-2 {
-        grid-template-columns: 1fr;
-      }
-
-      .req-meta-right {
-        max-width: 100%;
-        margin-left: 0;
-      }
-
-      .req-form-actions {
-        display: grid;
-        grid-template-columns: 1fr;
-      }
-
-      .req-form-actions button {
-        width: 100%;
-        min-height: 46px;
-      }
-
-      .pea-field input,
-      .pea-field select,
-      .pea-field textarea,
-      input[type="date"],
-      input[type="time"] {
-        display: block;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box;
-        font-size: 16px;
-        min-height: 44px;
-      }
-
-      input[type="date"],
-      input[type="time"] {
-        padding-inline: 0.65rem;
-        -webkit-appearance: none;
-        appearance: none;
-        background-color: #FFFFFF;
-      }
-
-      .req-officer-note,
-      .footer-bottom {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.35rem;
-      }
-
-      .conflict-modal-actions button {
-        width: 100%;
-        min-height: 44px;
-      }
+      input[type="date"], input[type="time"] { padding-inline: 0.65rem; -webkit-appearance: none; appearance: none; background-color: #FFFFFF; }
+      .req-officer-note, .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+      .conflict-modal-actions button, .success-modal-actions .btn-success-link, .success-modal-actions .btn-success-close { width: 100%; min-height: 44px; }
     }
 
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-
-      .main-header,
-      .req-toolbar,
-      .req-form-actions,
-      .req-result-actions,
-      .combo-list,
-      .combo-arrow,
-      .req-vehicle-rule,
-      .conflict-modal-backdrop,
-      .main-footer {
-        display: none !important;
-      }
-
-      html,
-      body {
-        background-color: #FFFFFF !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        font-size: 10.5pt !important;
-      }
-
-      .req-sheet {
-        max-width: 100% !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-      }
-
-      .pea-field input,
-      .pea-field select,
-      .pea-field textarea {
-        border: 0 !important;
-        border-bottom: 1px dotted #5E5566 !important;
-        border-radius: 0 !important;
-        padding: 2px 4px !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-
-      .pea-result:empty {
-        display: none !important;
-      }
+      @page { size: A4 portrait; margin: 12mm; }
+      .main-header, .req-toolbar, .req-form-actions, .req-result-actions, .combo-list, .combo-arrow, .req-vehicle-rule, .conflict-modal-backdrop, .main-footer { display: none !important; }
+      html, body { background-color: #FFFFFF !important; margin: 0 !important; padding: 0 !important; font-size: 10.5pt !important; }
+      .req-sheet { max-width: 100% !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+      .pea-field input, .pea-field select, .pea-field textarea { border: 0 !important; border-bottom: 1px dotted #5E5566 !important; border-radius: 0 !important; padding: 2px 4px !important; background: transparent !important; box-shadow: none !important; }
+      .pea-result:empty { display: none !important; }
     }
   </style>
 </head>
@@ -619,24 +502,13 @@
   <header class="main-header" role="banner">
     <div class="container header-inner">
       <a class="brand-logo" href="index.html">
-        <img
-          class="brand-icon"
-          src="assets/img/pea-logo.png"
-          alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค"
-          onerror="this.style.display='none'"
-        />
+        <img class="brand-icon" src="assets/img/pea-logo.png" alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค" onerror="this.style.display='none'" />
         <span class="brand-info">
           <span class="brand-name">PEA VEHICLE BOOKING</span>
           <span class="brand-subtitle">ระบบจองรถออนไลน์ แผนกปฏิบัติการและบำรุงรักษา</span>
         </span>
       </a>
-      <button
-        type="button"
-        class="nav-toggle"
-        aria-label="เปิดหรือปิดเมนูนำทาง"
-        aria-expanded="false"
-        aria-controls="primary-navigation"
-      >
+      <button type="button" class="nav-toggle" aria-label="เปิดหรือปิดเมนูนำทาง" aria-expanded="false" aria-controls="primary-navigation">
         <span aria-hidden="true">☰</span>
       </button>
       <nav id="primary-navigation" class="main-nav" aria-label="เมนูหลัก">
@@ -655,6 +527,7 @@
       <a href="index.html" class="btn-secondary">กลับหน้าแรก</a>
       <div class="req-toolbar-actions">
         <a href="calendar.html" class="btn-secondary">ดูปฏิทินการจอง</a>
+        <button type="button" class="btn-outline" onclick="window.print()">พิมพ์ใบจองรถ</button>
       </div>
     </div>
 
@@ -795,6 +668,19 @@
     </div>
   </div>
 
+  <!-- Popup แจ้งเตือนเมื่อจองรถสำเร็จ -->
+  <div id="success-modal-backdrop" class="conflict-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="success-modal-title">
+    <div class="conflict-modal success-modal">
+      <h3 id="success-modal-title">จองรถสำเร็จ — บันทึกข้อมูลเรียบร้อย</h3>
+      <p class="conflict-modal-sub">ระบบบันทึกการจองลง Google Sheet เรียบร้อยแล้ว สามารถดูรายละเอียดหรือไปกรอกเลขไมล์ต่อได้ทันที</p>
+      <div id="success-detail-box" class="success-detail-box"></div>
+      <div class="success-modal-actions">
+        <a id="success-track-link" href="track.html" class="btn-success-link">ไปหน้ากรอกเลขไมล์</a>
+        <button type="button" id="btn-close-success-modal" class="btn-success-close">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
   <footer id="contact" class="main-footer" role="contentinfo">
     <div class="container">
       <div class="footer-bottom">
@@ -806,7 +692,6 @@
 
   <script>
     (() => {
-      // จัดการเมนู 3 ขีดบนมือถือโดยตรง
       const navToggleBtn = document.querySelector(".nav-toggle");
       const primaryNav = document.getElementById("primary-navigation");
 
@@ -866,7 +751,6 @@
       const form = document.getElementById("booking-form");
       const currentSession = getLoginSession();
 
-      // บังคับล็อกอินก่อนใช้งานหน้าจองรถ
       if (!currentSession && form) {
         form.innerHTML = `
           <div class="auth-required-box">
@@ -881,53 +765,18 @@
       }
 
       const ALL_BOOKER_NAMES = [
-        "นายเชาวลิต พัชรเลขกุล",
-        "นายชัยวัฒน์ สีนุ้ย",
-        "นายอิทธิชัย โสดาหวัง",
-        "สิบเอกชายแดน สุวรรณมณี",
-        "นายศาสนพงศ์ คงมา",
-        "นายปฐมพงศ์ หนูเนียม",
-        "นายธนพงษ์ โสมสง",
-        "นายธีรพล สุขศรี",
-        "นายคมฤทธิ์ แก้วจันทร์ฤทธิ์",
-        "นายพงษ์พัฒน์ ทองด้วง",
-        "นายภูมิรพี ควรสมาน",
-        "นายชลันธร นาคบุตร",
-        "นายสิรภพ ชูรัตน์",
-        "ว่าที่ ร.ต.ทนงศักดิ์ ชิววิวัฒน์",
-        "นายนัทธพงศ์ วัฒนวงศ์",
-        "นายนัฐพงษ์ สุโพธิ์",
-        "นายญาโนทัย บรรจงรัตน์",
-        "นายดุลกีฟฟี บินอีตำ",
-        "นายกฤตเมธ ดำสุวรรณ",
-        "นายณรงค์ รัตนรังษี"
+        "นายเชาวลิต พัชรเลขกุล", "นายชัยวัฒน์ สีนุ้ย", "นายอิทธิชัย โสดาหวัง", "สิบเอกชายแดน สุวรรณมณี",
+        "นายศาสนพงศ์ คงมา", "นายปฐมพงศ์ หนูเนียม", "นายธนพงษ์ โสมสง", "นายธีรพล สุขศรี",
+        "นายคมฤทธิ์ แก้วจันทร์ฤทธิ์", "นายพงษ์พัฒน์ ทองด้วง", "นายภูมิรพี ควรสมาน", "นายชลันธร นาคบุตร",
+        "นายสิรภพ ชูรัตน์", "ว่าที่ ร.ต.ทนงศักดิ์ ชิววิวัฒน์", "นายนัทธพงศ์ วัฒนวงศ์", "นายนัฐพงษ์ สุโพธิ์",
+        "นายญาโนทัย บรรจงรัตน์", "นายดุลกีฟฟี บินอีตำ", "นายกฤตเมธ ดำสุวรรณ", "นายณรงค์ รัตนรังษี"
       ];
 
       const VEHICLE_POLICY = {
-        "2ขศ 8934 กทม": {
-          quotaGroup: "POOL_2",
-          limit: 2,
-          allowed: null,
-          label: "จองได้ทุกคน (จำกัด 2 วัน/สัปดาห์ รวม 2ขศ 8934 กทม และ 4ขน 4850 กทม)"
-        },
-        "4ขน 4850 กทม": {
-          quotaGroup: "POOL_2",
-          limit: 2,
-          allowed: null,
-          label: "จองได้ทุกคน (จำกัด 2 วัน/สัปดาห์ รวม 2ขศ 8934 กทม และ 4ขน 4850 กทม)"
-        },
-        "ผธ 4059 สงขลา": {
-          quotaGroup: "PHD_4059",
-          limit: 4,
-          allowed: ["นายญาโนทัย บรรจงรัตน์", "นายธีรพล สุขศรี"],
-          label: "จำกัดเฉพาะ นายญาโนทัย บรรจงรัตน์ และ นายธีรพล สุขศรี (4 วัน/สัปดาห์)"
-        },
-        "กท 8233 สงขลา": {
-          quotaGroup: "KT_8233",
-          limit: 4,
-          allowed: ["นายดุลกีฟฟี บินอีตำ", "นายนัฐพงษ์ สุโพธิ์"],
-          label: "จำกัดเฉพาะ นายดุลกีฟฟี บินอีตำ และ นายนัฐพงษ์ สุโพธิ์ (4 วัน/สัปดาห์)"
-        }
+        "2ขศ 8934 กทม": { quotaGroup: "POOL_2", limit: 2, allowed: null, label: "จองได้ทุกคน (จำกัด 2 วัน/สัปดาห์ รวม 2ขศ 8934 กทม และ 4ขน 4850 กทม)" },
+        "4ขน 4850 กทม": { quotaGroup: "POOL_2", limit: 2, allowed: null, label: "จองได้ทุกคน (จำกัด 2 วัน/สัปดาห์ รวม 2ขศ 8934 กทม และ 4ขน 4850 กทม)" },
+        "ผธ 4059 สงขลา": { quotaGroup: "PHD_4059", limit: 4, allowed: ["นายญาโนทัย บรรจงรัตน์", "นายธีรพล สุขศรี"], label: "จำกัดเฉพาะ นายญาโนทัย บรรจงรัตน์ และ นายธีรพล สุขศรี (4 วัน/สัปดาห์)" },
+        "กท 8233 สงขลา": { quotaGroup: "KT_8233", limit: 4, allowed: ["นายดุลกีฟฟี บินอีตำ", "นายนัฐพงษ์ สุโพธิ์"], label: "จำกัดเฉพาะ นายดุลกีฟฟี บินอีตำ และ นายนัฐพงษ์ สุโพธิ์ (4 วัน/สัปดาห์)" }
       };
 
       const dateInput = document.getElementById("field-booking-date");
@@ -951,6 +800,11 @@
       const banSubtitleEl = document.getElementById("ban-modal-subtitle");
       const banDetailBox = document.getElementById("ban-detail-box");
       const btnCloseBan = document.getElementById("btn-close-ban-modal");
+
+      const successBackdrop = document.getElementById("success-modal-backdrop");
+      const successDetailBox = document.getElementById("success-detail-box");
+      const successTrackLink = document.getElementById("success-track-link");
+      const btnCloseSuccess = document.getElementById("btn-close-success-modal");
 
       function escapeHtml(v) {
         return String(v ?? "")
@@ -987,10 +841,7 @@
 
           const mileageEnd = b?.mileageEnd ?? b?.["เลขไมล์ตอนคืน"];
           const hasMileageEnd =
-            mileageEnd !== "" &&
-            mileageEnd !== undefined &&
-            mileageEnd !== null &&
-            !Number.isNaN(Number(mileageEnd));
+            mileageEnd !== "" && mileageEnd !== undefined && mileageEnd !== null && !Number.isNaN(Number(mileageEnd));
           if (hasMileageEnd) return false;
 
           const bVehicle = String(
@@ -1047,20 +898,40 @@
         if (banBackdrop) banBackdrop.hidden = true;
       }
 
+      function showSuccessPopup(entry, quotaText) {
+        if (!successBackdrop || !successDetailBox) return;
+        successDetailBox.innerHTML = `
+          <div><strong>โควต้า:</strong> ${escapeHtml(quotaText)}</div>
+          <div><strong>รหัสอ้างอิง:</strong> <span class="req-track-code-badge">${escapeHtml(entry.id)}</span></div>
+          <div><strong>รถที่เลือก:</strong> ${escapeHtml(entry.vehicle)}</div>
+          <div><strong>ผู้จอง:</strong> ${escapeHtml(entry.bookerName)}</div>
+          <div><strong>วันที่:</strong> ${escapeHtml(entry.bookingDate)}</div>
+          <div><strong>ช่วงเวลา:</strong> ${escapeHtml(entry.startTime)} – ${escapeHtml(entry.endTime)} น.</div>
+        `;
+        if (successTrackLink) {
+          successTrackLink.href = `track.html?id=${encodeURIComponent(entry.id)}`;
+        }
+        successBackdrop.hidden = false;
+      }
+
+      function closeSuccessPopup() {
+        if (successBackdrop) successBackdrop.hidden = true;
+      }
+
       btnCloseConflict?.addEventListener("click", closeConflictPopup);
-      conflictBackdrop?.addEventListener("click", (e) => {
-        if (e.target === conflictBackdrop) closeConflictPopup();
-      });
+      conflictBackdrop?.addEventListener("click", (e) => { if (e.target === conflictBackdrop) closeConflictPopup(); });
 
       btnCloseBan?.addEventListener("click", closeBanPopup);
-      banBackdrop?.addEventListener("click", (e) => {
-        if (e.target === banBackdrop) closeBanPopup();
-      });
+      banBackdrop?.addEventListener("click", (e) => { if (e.target === banBackdrop) closeBanPopup(); });
+
+      btnCloseSuccess?.addEventListener("click", closeSuccessPopup);
+      successBackdrop?.addEventListener("click", (e) => { if (e.target === successBackdrop) closeSuccessPopup(); });
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeConflictPopup();
           closeBanPopup();
+          closeSuccessPopup();
         }
       });
 
@@ -1096,33 +967,21 @@
         if (!comboList) return;
         const allowed = getAllowedBookers(vehicleSelect?.value || "");
         const q = filterText.trim().toLowerCase();
-        const matches = q
-          ? allowed.filter((name) => name.toLowerCase().includes(q))
-          : allowed;
-
+        const matches = q ? allowed.filter((name) => name.toLowerCase().includes(q)) : allowed;
         if (!matches.length) {
           comboList.innerHTML = `<li class="combo-empty">ไม่พบรายชื่อที่มีสิทธิ์จองรถคันนี้</li>`;
           return;
         }
-
-        comboList.innerHTML = matches
-          .map((name) => `<li class="combo-item" role="option" data-value="${name}">${name}</li>`)
-          .join("");
+        comboList.innerHTML = matches.map((name) => `<li class="combo-item" role="option" data-value="${name}">${name}</li>`).join("");
       }
 
       function applyPreselectedVehicle() {
         if (!vehicleSelect) return;
         const params = new URLSearchParams(window.location.search);
         let selected = (params.get("vehicle") || "").trim();
-
         if (!selected) {
-          try {
-            selected = (sessionStorage.getItem("pea_selected_vehicle") || "").trim();
-          } catch {
-            selected = "";
-          }
+          try { selected = (sessionStorage.getItem("pea_selected_vehicle") || "").trim(); } catch { selected = ""; }
         }
-
         if (selected) {
           const matchedOption = Array.from(vehicleSelect.options).find(
             (opt) => opt.value.trim() === selected || opt.textContent.trim() === selected
@@ -1132,30 +991,23 @@
             renderCombo(bookerInput?.value || "");
           }
         }
-
-        try {
-          sessionStorage.removeItem("pea_selected_vehicle");
-        } catch {
-          // ignore storage errors
-        }
+        try { sessionStorage.removeItem("pea_selected_vehicle"); } catch {}
       }
 
       function getWeekRange(dateStr) {
         const base = new Date(`${dateStr}T00:00:00`);
         if (Number.isNaN(base.getTime())) return null;
         const start = new Date(base);
-        start.setDate(base.getDate() - base.getDay()); // เริ่มวันอาทิตย์
+        start.setDate(base.getDate() - base.getDay());
         const end = new Date(start);
-        end.setDate(start.getDate() + 6); // จบวันเสาร์
+        end.setDate(start.getDate() + 6);
         return { start, end };
       }
 
       function parseDateOnly(val) {
         if (!val) return null;
         const s = String(val).trim();
-        const d = /^\d{4}-\d{2}-\d{2}/.test(s)
-          ? new Date(`${s.slice(0, 10)}T00:00:00`)
-          : new Date(s);
+        const d = /^\d{4}-\d{2}-\d{2}/.test(s) ? new Date(`${s.slice(0, 10)}T00:00:00`) : new Date(s);
         return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
       }
 
@@ -1176,49 +1028,29 @@
         for (const row of rows) {
           const name = String(row?.bookerName || row?.["ชื่อผู้จอง"] || "").trim();
           if (name !== bookerName) continue;
-
           const status = String(row?.status || row?.["สถานะ"] || row?.["จองสำเร็จ"] || "").trim();
           if (status === "ยกเลิก") continue;
-
-          // ถ้าแอดมินกดปลดแบนให้รายการนี้แล้ว ให้ข้าม
           const waived = row?.banWaived ?? row?.["ปลดแบน"];
           if (waived === true || String(waived).toUpperCase() === "TRUE") continue;
-
           const bookingDate = parseDateOnly(row?.bookingDate || row?.date || row?.["วันที่จอง"]);
           if (!bookingDate) continue;
-
           const bookingWeek = getWeekRange(bookingDate.toISOString().slice(0, 10));
           if (!bookingWeek) continue;
-
           const mileageEnd = row?.mileageEnd ?? row?.["เลขไมล์ตอนคืน"];
-          const hasMileageEnd =
-            mileageEnd !== "" &&
-            mileageEnd !== undefined &&
-            mileageEnd !== null &&
-            !Number.isNaN(Number(mileageEnd));
+          const hasMileageEnd = mileageEnd !== "" && mileageEnd !== undefined && mileageEnd !== null && !Number.isNaN(Number(mileageEnd));
           const isReturned = status === "คืนรถแล้ว" || hasMileageEnd;
-
           const returnedAtRaw = row?.returnedAt || row?.["วันเวลาคืนรถ"] || "";
           const returnedDate = parseDateOnly(returnedAtRaw);
-
-          const vehicle = String(
-            row?.vehicle || row?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row?.["รถที่เลือก"] || "ไม่ระบุรถ"
-          ).trim();
+          const vehicle = String(row?.vehicle || row?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row?.["รถที่เลือก"] || "ไม่ระบุรถ").trim();
           const dateText = bookingDate.toISOString().slice(0, 10);
 
-          // กรณีที่ 1: กรอกเลขไมล์แล้ว แต่กรอก "ข้ามสัปดาห์" -> แบนในสัปดาห์ที่กรอกช้า
-          if (isReturned && returnedDate && returnedDate > bookingWeek.end) {
-            if (isSameWeek(targetDate, returnedDate)) {
-              return `ผู้ใช้งาน "${bookerName}" ถูกระงับสิทธิ์การจองทั้งสัปดาห์นี้ เนื่องจากกรอกเลขไมล์ล่าช้าข้ามสัปดาห์ (รายการ ${vehicle} วันที่ ${dateText}) กรุณาติดต่อผู้ดูแลระบบหากต้องการปลดแบน`;
-            }
+          if (isReturned && returnedDate && returnedDate > bookingWeek.end && isSameWeek(targetDate, returnedDate)) {
+            return `ผู้ใช้งาน "${bookerName}" ถูกระงับสิทธิ์การจองทั้งสัปดาห์นี้ เนื่องจากกรอกเลขไมล์ล่าช้าข้ามสัปดาห์ (รายการ ${vehicle} วันที่ ${dateText}) กรุณาติดต่อผู้ดูแลระบบหากต้องการปลดแบน`;
           }
-
-          // กรณีที่ 2: ยังไม่กรอกเลขไมล์ และเลยสัปดาห์ที่จองไปแล้ว -> แบนในสัปดาห์ที่กำลังจะจอง
           if (!isReturned && targetWeek.start > bookingWeek.end) {
             return `ผู้ใช้งาน "${bookerName}" ถูกระงับสิทธิ์การจองทั้งสัปดาห์นี้ เนื่องจากค้างกรอกเลขไมล์ข้ามสัปดาห์ (รายการ ${vehicle} วันที่ ${dateText}) กรุณากรอกเลขไมล์ให้เรียบร้อยหรือติดต่อผู้ดูแลระบบเพื่อปลดแบน`;
           }
         }
-
         return null;
       }
 
@@ -1226,26 +1058,15 @@
         for (const row of rows) {
           const name = String(row?.bookerName || row?.["ชื่อผู้จอง"] || "").trim();
           if (name !== bookerName) continue;
-
           const status = String(row?.status || row?.["สถานะ"] || row?.["จองสำเร็จ"] || "").trim();
           if (status === "ยกเลิก") continue;
-
           const mileageEnd = row?.mileageEnd ?? row?.["เลขไมล์ตอนคืน"];
-          const hasMileageEnd =
-            mileageEnd !== "" &&
-            mileageEnd !== undefined &&
-            mileageEnd !== null &&
-            !Number.isNaN(Number(mileageEnd));
-          const isReturned = status === "คืนรถแล้ว" || hasMileageEnd;
-          if (isReturned) continue;
-
-          const vehicle = String(
-            row?.vehicle || row?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row?.["รถที่เลือก"] || ""
-          ).trim();
+          const hasMileageEnd = mileageEnd !== "" && mileageEnd !== undefined && mileageEnd !== null && !Number.isNaN(Number(mileageEnd));
+          if (status === "คืนรถแล้ว" || hasMileageEnd) continue;
+          const vehicle = String(row?.vehicle || row?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row?.["รถที่เลือก"] || "").trim();
           const dateText = String(row?.bookingDate || row?.date || row?.["วันที่จอง"] || "ไม่ระบุวันที่").trim();
           return `ผู้ใช้งาน "${bookerName}" ยังไม่ได้คืนรถและกรอกเลขไมล์ของรายการก่อนหน้า (${vehicle || "ไม่ระบุรถ"} วันที่ ${dateText}) จึงไม่สามารถจองโควต้าถัดไปได้`;
         }
-
         return null;
       }
 
@@ -1264,11 +1085,7 @@
           if (res.ok && Array.isArray(list)) {
             rows = list;
             fetchedRemote = true;
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-            } catch {
-              // ignore storage quota errors
-            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
           }
         } catch {
           fetchedRemote = false;
@@ -1278,9 +1095,7 @@
           try {
             const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
             if (Array.isArray(raw)) rows = raw;
-          } catch {
-            rows = [];
-          }
+          } catch { rows = []; }
         }
 
         const used = rows.filter((row) => {
@@ -1308,16 +1123,8 @@
         renderCombo(bookerInput?.value || "");
       });
 
-      bookerInput?.addEventListener("focus", () => {
-        renderCombo(bookerInput.value);
-        comboList?.classList.add("is-open");
-      });
-
-      bookerInput?.addEventListener("input", () => {
-        renderCombo(bookerInput.value);
-        comboList?.classList.add("is-open");
-      });
-
+      bookerInput?.addEventListener("focus", () => { renderCombo(bookerInput.value); comboList?.classList.add("is-open"); });
+      bookerInput?.addEventListener("input", () => { renderCombo(bookerInput.value); comboList?.classList.add("is-open"); });
       comboList?.addEventListener("mousedown", (e) => {
         const item = e.target.closest(".combo-item");
         if (!item) return;
@@ -1326,16 +1133,9 @@
         resultBox.innerHTML = "";
         comboList.classList.remove("is-open");
       });
+      document.addEventListener("click", (e) => { if (!comboWrap?.contains(e.target)) comboList?.classList.remove("is-open"); });
 
-      document.addEventListener("click", (e) => {
-        if (!comboWrap?.contains(e.target)) {
-          comboList?.classList.remove("is-open");
-        }
-      });
-
-      if (dateInput && !dateInput.value) {
-        dateInput.value = new Date().toISOString().slice(0, 10);
-      }
+      if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
 
       form?.addEventListener("reset", () => {
         setTimeout(() => {
@@ -1352,7 +1152,6 @@
         e.preventDefault();
         if (!form || !resultBox) return;
 
-        // ตรวจสอบซ้ำก่อนส่งข้อมูล
         const activeSession = getLoginSession();
         if (!activeSession) {
           alert("กรุณาเข้าสู่ระบบก่อนจองรถ");
@@ -1382,38 +1181,26 @@
 
         const quota = await checkQuotaUsage(bookerName, bookingDate, vehicle);
 
-        // 1. ตรวจสอบการจองเวลาชนกับผู้อื่นก่อนบันทึก
         const conflict = findConflictingBooking(quota.rows || [], vehicle, bookingDate, start, end);
         if (conflict) {
           showConflictPopup(conflict);
           return;
         }
 
-        // 2. ตรวจสอบแบนอัตโนมัติทั้งสัปดาห์จากการกรอกเลขไมล์ล่าช้าข้ามสัปดาห์ (เด้ง Popup)
         const banMsg = checkLateReturnBan(quota.rows || [], bookerName, bookingDate);
         if (banMsg) {
           resultBox.innerHTML = "";
-          showBanPopup(
-            banMsg,
-            "ไม่สามารถจองได้ — ถูกระงับสิทธิ์ชั่วคราว",
-            "กรุณากรอกเลขไมล์ให้เรียบร้อยหรือติดต่อผู้ดูแลระบบเพื่อปลดแบน"
-          );
+          showBanPopup(banMsg, "ไม่สามารถจองได้ — ถูกระงับสิทธิ์ชั่วคราว", "กรุณากรอกเลขไมล์ให้เรียบร้อยหรือติดต่อผู้ดูแลระบบเพื่อปลดแบน");
           return;
         }
 
-        // 3. ตรวจสอบรายการค้างคืนรถในสัปดาห์เดียวกัน (เด้ง Popup)
         const unreturnedMsg = checkAnyUnreturnedLocal(quota.rows || [], bookerName);
         if (unreturnedMsg) {
           resultBox.innerHTML = "";
-          showBanPopup(
-            unreturnedMsg,
-            "ไม่สามารถจองได้ — มียอดค้างคืนรถ",
-            "กรุณากรอกเลขไมล์คืนรถรายการก่อนหน้าให้เรียบร้อยก่อนจองใหม่"
-          );
+          showBanPopup(unreturnedMsg, "ไม่สามารถจองได้ — มียอดค้างคืนรถ", "กรุณากรอกเลขไมล์คืนรถรายการก่อนหน้าให้เรียบร้อยก่อนจองใหม่");
           return;
         }
 
-        // 4. ตรวจสอบโควต้ารายสัปดาห์
         if (quota.used >= quota.limit) {
           resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${bookerName} ใช้สิทธิ์สำหรับกลุ่มรถนี้ครบ ${quota.limit} วัน/สัปดาห์แล้ว</div>`;
           return;
@@ -1442,10 +1229,7 @@
           const res = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "create_request",
-              ...entry
-            })
+            body: JSON.stringify({ action: "create_request", ...entry })
           });
           const data = await res.json().catch(() => null);
 
@@ -1458,19 +1242,13 @@
           try {
             list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
             if (!Array.isArray(list)) list = [];
-          } catch {
-            list = [];
-          }
+          } catch { list = []; }
           list.unshift(entry);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
 
-          resultBox.innerHTML =
-            `บันทึกการจองรถลง Google Sheet เรียบร้อยแล้ว (${quota.used + 1}/${quota.limit} วันในสัปดาห์นี้)<br>` +
-            `รหัสอ้างอิง: <span class="req-track-code-badge">${bookingId}</span><br>` +
-            `<strong>${entry.vehicle}</strong> | วันที่ ${entry.bookingDate} | เวลา ${entry.startTime} - ${entry.endTime} น.<br>` +
-            `<div class="req-result-actions">` +
-            `<a href="track.html?id=${encodeURIComponent(bookingId)}" class="btn-outline" style="padding:0.4rem 0.85rem;">ไปหน้ากรอกเลขไมล์</a>` +
-            `</div>`;
+          const quotaText = `${quota.used + 1}/${quota.limit} วันในสัปดาห์นี้`;
+          resultBox.innerHTML = "";
+          showSuccessPopup(entry, quotaText);
         } catch (err) {
           resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">เชื่อมต่อ Google Sheet ไม่สำเร็จ: ${err.message || err}</div>`;
         } finally {
