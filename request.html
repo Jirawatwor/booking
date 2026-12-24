@@ -1216,7 +1216,9 @@
           startTime: start,
           endTime: end,
           status: "จองสำเร็จ",
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          createdBy: activeSession.username,
+          createdByName: activeSession.fullname || activeSession.name || activeSession.username
         };
 
         if (submitBtn) {
