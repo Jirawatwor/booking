@@ -71,6 +71,28 @@
       color: var(--pea-purple);
     }
 
+    /* ========== กล่องแจ้งให้เข้าสู่ระบบก่อนจองรถ ========== */
+    .auth-required-box {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      background: #FAF5FC;
+      border: 1px dashed var(--pea-purple, #6335A5);
+      border-radius: 12px;
+      margin-block: 1rem;
+    }
+
+    .auth-required-box h2 {
+      margin: 0 0 0.5rem;
+      color: var(--pea-purple-deep, #482477);
+      font-size: 1.25rem;
+    }
+
+    .auth-required-box p {
+      margin: 0 0 1.25rem;
+      color: var(--color-text-muted, #4B5563);
+      font-size: 0.95rem;
+    }
+
     .req-meta-right {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -831,6 +853,33 @@
     (() => {
       const API_URL = "https://script.google.com/macros/s/AKfycbz3UFuY2b94IF5sHXshYOokq4SCa6anuLyRPhLbiK6JeLfu4ksLOpjhhRnNFe06EPZg/exec";
       const STORAGE_KEY = "pea_vehicle_bookings_v2";
+      const SESSION_KEY = "pea_staff_session_v1";
+
+      function getLoginSession() {
+        try {
+          const raw = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+          return raw && raw.username ? raw : null;
+        } catch {
+          return null;
+        }
+      }
+
+      const form = document.getElementById("booking-form");
+      const currentSession = getLoginSession();
+
+      // บังคับล็อกอินก่อนใช้งานหน้าจองรถ
+      if (!currentSession && form) {
+        form.innerHTML = `
+          <div class="auth-required-box">
+            <h2>กรุณาเข้าสู่ระบบก่อนจองรถ</h2>
+            <p>ระบบสงวนสิทธิ์การจองรถเฉพาะเจ้าหน้าที่ที่เข้าสู่ระบบแล้วเท่านั้น</p>
+            <a href="staff.html" class="btn-primary" style="display:inline-flex;align-items:center;justify-content:center;padding:0.65rem 1.4rem;text-decoration:none;">
+              ไปหน้าเข้าสู่ระบบ
+            </a>
+          </div>
+        `;
+        return;
+      }
 
       const ALL_BOOKER_NAMES = [
         "นายเชาวลิต พัชรเลขกุล",
@@ -882,7 +931,6 @@
         }
       };
 
-      const form = document.getElementById("booking-form");
       const dateInput = document.getElementById("field-booking-date");
       const bookerInput = document.getElementById("field-booker-name");
       const comboWrap = document.getElementById("booker-combo");
@@ -1304,6 +1352,14 @@
       form?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!form || !resultBox) return;
+
+        // ตรวจสอบซ้ำก่อนส่งข้อมูล
+        const activeSession = getLoginSession();
+        if (!activeSession) {
+          alert("กรุณาเข้าสู่ระบบก่อนจองรถ");
+          window.location.href = "staff.html";
+          return;
+        }
 
         const vehicle = vehicleSelect?.value || "";
         const bookerName = bookerInput?.value.trim() || "";
